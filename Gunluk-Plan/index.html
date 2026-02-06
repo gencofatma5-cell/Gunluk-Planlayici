@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Günlük Planlayıcı</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #121212;          /* koyu arka plan */
+      margin: 0;
+      padding: 20px;
+      color: #e0e0e0;               /* açık gri yazı rengi */
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: #1e1e1e;          /* koyu kart rengi */
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+    }
+    h1 {
+      text-align: center;
+      color: #ffffff;
+    }
+    .input-area {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+    }
+    input[type="time"],
+    input[type="text"] {
+      padding: 12px;
+      font-size: 16px;
+      background: #2c2c2c;
+      color: #ffffff;
+      border: 1px solid #444;
+      border-radius: 6px;
+      flex: 1;
+    }
+    input::placeholder {
+      color: #888;
+    }
+    button {
+      padding: 12px 20px;
+      font-size: 16px;
+      background: #4caf50;          /* yeşil ekle butonu */
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #388e3c;
+    }
+    .task-list {
+      list-style: none;
+      padding: 0;
+    }
+    .task {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px;
+      margin: 10px 0;
+      background: #252525;          /* normal görev arka planı */
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      border: 1px solid #333;
+    }
+    .task.completed {
+      background: #1b5e20;          /* koyu yeşil tamamlanan */
+      text-decoration: line-through;
+      color: #81c784;
+      border-color: #2e7d32;
+    }
+    .task button {
+      background: #d32f2f;
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+    .task button:hover {
+      background: #b71c1c;
+    }
+    .empty {
+      text-align: center;
+      color: #888;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Günlük Planlayıcı</h1>
+
+    <div class="input-area">
+      <input type="time" id="saat" required />
+      <input type="text" id="is" placeholder="Yapılacak işi yaz..." required />
+      <button onclick="ekle()">Ekle ✓</button>
+    </div>
+
+    <ul class="task-list" id="liste"></ul>
+  </div>
+
+  <script>
+    const liste = document.getElementById('liste');
+    const saatInput = document.getElementById('saat');
+    const isInput = document.getElementById('is');
+
+    let planlar = JSON.parse(localStorage.getItem('gunlukPlanlar')) || [];
+
+    function ciz() {
+      liste.innerHTML = '';
+
+      if (planlar.length === 0) {
+        liste.innerHTML = '<p class="empty">Henüz plan yok, eklemeye başla! 😊</p>';
+        return;
+      }
+
+      planlar.sort((a, b) => a.saat.localeCompare(b.saat));
+
+      planlar.forEach((plan, index) => {
+        const li = document.createElement('li');
+        li.className = 'task' + (plan.tamamlandi ? ' completed' : '');
+        li.innerHTML = `
+          <span>${plan.saat} - ${plan.is}</span>
+          <button onclick="sil(${index}); event.stopPropagation();">Sil</button>
+        `;
+
+        li.onclick = () => {
+          plan.tamamlandi = !plan.tamamlandi;
+          kaydetVeCiz();
+        };
+
+        liste.appendChild(li);
+      });
+    }
+
+    function ekle() {
+      const saat = saatInput.value;
+      const is = isInput.value.trim();
+
+      if (!saat || !is) {
+        alert('Saat ve işi doldur lütfen!');
+        return;
+      }
+
+      planlar.push({ saat, is, tamamlandi: false });
+      kaydetVeCiz();
+
+      saatInput.value = '';
+      isInput.value = '';
+    }
+
+    function sil(index) {
+      if (confirm('Bu planı silmek istiyor musun?')) {
+        planlar.splice(index, 1);
+        kaydetVeCiz();
+      }
+    }
+
+    function kaydetVeCiz() {
+      localStorage.setItem('gunlukPlanlar', JSON.stringify(planlar));
+      ciz();
+    }
+
+    ciz();
+  </script>
+
+</body>
+</html>
